@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>RATX V2 - Vortex</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0a0a, #000000);
+      color: #e5e7eb;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Poppins', sans-serif;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #0c0c0c; }
+    ::-webkit-scrollbar-thumb { background: #dc2626; border-radius: 10px; }
+
+    .app {
+      max-width: 600px;
+      margin: 0 auto;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(2px);
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 40px rgba(220, 38, 38, 0.15);
+      border-left: 1px solid rgba(220, 38, 38, 0.2);
+      border-right: 1px solid rgba(220, 38, 38, 0.2);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(5, 5, 5, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(220, 38, 38, 0.4);
+      position: sticky;
+      top: 0;
+      z-index: 110;
+      gap: 8px;
+    }
+    .burger {
+      background: none;
+      border: none;
+      font-size: 26px;
+      font-weight: bold;
+      color: #dc2626;
+      cursor: pointer;
+      width: 40px;
+      text-align: left;
+    }
+    .user-name-area {
+      flex: 1;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffb4a2;
+      background: rgba(0,0,0,0.5);
+      padding: 5px 10px;
+      border-radius: 40px;
+      white-space: nowrap;
+      overflow-x: auto;
+      max-width: 150px;
+      text-overflow: ellipsis;
+      border-left: 2px solid #dc2626;
+      text-align: center;
+    }
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #dc2626, #ff6b6b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .badge {
+      background: #1f1f1f;
+      padding: 4px 10px;
+      border-radius: 40px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #dc2626;
+      border: 1px solid #3a1a1a;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 280px;
+      height: 100%;
+      background: rgba(8, 8, 8, 0.98);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid rgba(220, 38, 38, 0.5);
+      z-index: 1200;
+      transition: left 0.28s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      padding: 28px 18px;
+      box-shadow: 4px 0 30px rgba(0,0,0,0.8);
+    }
+    .drawer.open { left: 0; }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #2c2c2c;
+      margin-bottom: 24px;
+    }
+    .drawer-header strong {
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #dc2626, #ff7b7b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .close-drawer {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-size: 26px;
+      cursor: pointer;
+    }
+    .drawer-nav a {
+      display: block;
+      padding: 12px 16px;
+      color: #e0e0e0;
+      text-decoration: none;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      background: rgba(20, 20, 20, 0.7);
+      border-left: 3px solid #dc2626;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .drawer-nav a:active { background: #2a1212; transform: translateX(4px);}
+    .drawer-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid #2a2a2a;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+    .drawer-footer a {
+      color: #dc2626;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .overlay {
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 1150;
+      display: none;
+    }
+
+    .bottom-nav {
+      display: flex;
+      background: rgba(8, 8, 8, 0.9);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(220, 38, 38, 0.4);
+      position: sticky;
+      bottom: 0;
+      padding: 10px 0 16px;
+      justify-content: space-around;
+      z-index: 100;
+    }
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      padding: 8px 0;
+      color: #9ca3af;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: 40px;
+    }
+    .nav-item.active {
+      color: #dc2626;
+      text-shadow: 0 0 6px rgba(220,38,38,0.6);
+      background: rgba(220,38,38,0.1);
+    }
+
+    .page {
+      display: none;
+      padding: 22px 18px 100px;
+      animation: fadeSlide 0.25s ease;
+    }
+    .page.active-page { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    .card {
+      background: rgba(12, 12, 12, 0.75);
+      backdrop-filter: blur(4px);
+      border-radius: 32px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      box-shadow: 0 12px 25px -10px rgba(0,0,0,0.6);
+    }
+    .btn {
+      background: linear-gradient(145deg, #b91c1c, #7f1a1a);
+      border: none;
+      width: 100%;
+      padding: 14px;
+      border-radius: 60px;
+      font-weight: 700;
+      color: white;
+      margin-top: 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(185,28,28,0.3);
+    }
+    .btn:active { transform: scale(0.97); background: #991b1b; }
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .input-group input {
+      flex: 1;
+      background: #111;
+      border: 1px solid #333;
+      padding: 12px 16px;
+      border-radius: 60px;
+      color: white;
+      font-size: 0.9rem;
+    }
+    .input-group button {
+      background: #b91c1c;
+      border: none;
+      padding: 0 20px;
+      border-radius: 60px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .rule {
+      border-left: 4px solid #dc2626;
+      background: rgba(0,0,0,0.4);
+      padding: 14px;
+      margin-bottom: 14px;
+      border-radius: 20px;
+    }
+    .sanksi {
+      background: rgba(26, 10, 10, 0.8);
+      border: 1px solid #b91c1c;
+      padding: 16px;
+      border-radius: 28px;
+      text-align: center;
+    }
+    input, select {
+      background: #111;
+      border: 1px solid #333;
+      padding: 12px 18px;
+      border-radius: 60px;
+      width: 100%;
+      color: white;
+      margin: 10px 0;
+    }
+    .system-card {
+      background: rgba(8, 8, 8, 0.7);
+      border-radius: 28px;
+      padding: 18px;
+      margin-top: 20px;
+      border: 1px solid #2a2a2a;
+    }
+    .text-dim {
+      color: #9ca3af;
+      font-size: 0.7rem;
+    }
+    .warning {
+      color: #f87171;
+      font-size: 0.7rem;
+      margin: 4px 0 8px 12px;
+    }
+    .notification {
+      background: rgba(30, 30, 40, 0.9);
+      border-left: 5px solid #dc2626;
+      padding: 12px 16px;
+      margin-top: 16px;
+      border-radius: 20px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #ffc9c9;
+      backdrop-filter: blur(4px);
+    }
+    .vortex-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .big-number {
+      font-size: 3rem;
+      font-weight: 800;
+      margin: 8px 0;
+      color: #dc2626;
+      text-shadow: 0 0 10px rgba(220,38,38,0.4);
+    }
+    .join-channel {
+      background: rgba(30, 30, 30, 0.7);
+      border-radius: 60px;
+      padding: 10px 16px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .join-channel a {
+      color: #dc2626;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .owner-line {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #6b7280;
+      margin: 15px 0 20px;
+    }
+    .device-list {
+      margin-top: 16px;
+    }
+    .device-item {
+      background: rgba(20, 20, 20, 0.8);
+      padding: 12px;
+      border-radius: 24px;
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+      font-family: monospace;
+      border-left: 2px solid #dc2626;
+    }
+    hr { border-color: #2a2a2a; margin: 12px 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER dengan nama user -->
+  <div class="header">
+    <button class="burger" id="burgerBtn">☰</button>
+    <div class="user-name-area" id="userNameDisplay">Guest</div>
+    <div class="logo">RATX V2</div>
+    <div class="badge">VORTEX</div>
+  </div>
+
+  <!-- DRAWER -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <strong>RATX V2</strong>
+      <button class="close-drawer" id="closeDrawerBtn">✕</button>
+    </div>
+    <div class="drawer-nav">
+      <a href="#" data-nav="home">BERANDA</a>
+      <a href="#" data-nav="info">PERATURAN & INFO</a>
+      <a href="#" data-nav="bug">BUG WHATSAPP</a>
+      <a href="#" data-nav="vortux">VORTEX ZONE</a>
+      <a href="#" data-nav="tools">TOOLS PANEL</a>
+    </div>
+    <div class="drawer-footer">
+      <div>JOIN RATX INFO CHANNEL</div>
+      <a href="https://t.me/rayyybug" target="_blank">t.me/rayyybug</a>
+    </div>
+  </div>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- HOME (dengan form daftar nama, hilang setelah daftar) -->
+  <div class="page active-page" id="homePage">
+    <div class="card">
+      <div class="vortex-stats">
+        <span style="color:#10b981;">ONLINE (695MS)</span>
+        <span>CONNECTIONS: 0</span>
+      </div>
+      <div class="big-number">0</div>
+      <div style="color:#dc2626; font-weight:bold;">RATX V2 · ACTIVE</div>
+      
+      <!-- FORM DAFTAR NAMA (hanya muncul jika belum terdaftar) -->
+      <div id="registerFormContainer">
+        <div style="margin-top: 20px;">
+          <label>DAFTAR NAMA</label>
+          <div class="input-group">
+            <input type="text" id="userNameInput" placeholder="Masukkan nama kamu" maxlength="30">
+            <button id="registerNameBtn">DAFTAR</button>
+          </div>
+          <div class="text-dim" style="margin-top: 6px;">Nama akan muncul di kiri atas setelah daftar</div>
+        </div>
+      </div>
+      <!-- Tempat notifikasi internal untuk daftar nama -->
+      <div id="registerNotification" class="notification" style="display: none;"></div>
+    </div>
+    <div class="card">
+      <div>SYSTEM CORE: READY</div>
+      <div class="text-dim">private mode | zero group</div>
+      <div class="join-channel">
+        INFO CHANNEL <a href="https://t.me/rayyybug" target="_blank">t.me/rayyybug</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO PAGE -->
+  <div class="page" id="infoPage">
+    <div class="card">
+      <h3 style="color:#dc2626; margin-bottom:16px;">PERATURAN & INFO</h3>
+      <div class="rule"><strong>Rule 5 - Larangan Banting Harga</strong><br>Dilarang merusak harga di bawah ketentuan RATX V2.</div>
+      <div class="rule"><strong>Rule 1 - Larangan Barter Akun</strong><br>Akun tidak boleh ditukar dengan apapun.</div>
+      <div class="rule"><strong>Rule 2 - Larangan Membagikan Akun</strong><br>Akun bersifat pribadi.</div>
+      <div class="rule"><strong>Rule 3 - Larangan Menjual Akun</strong><br>Penjualan hanya oleh role resmi.</div>
+      <div class="sanksi">
+        <strong style="color:#dc2626;">SANKSI</strong><br>
+        Jika melanggar: Akun akan DIHAPUS permanen tanpa kompensasi.
+      </div>
+    </div>
+  </div>
+
+  <!-- BUG WHATSAPP (SISTEM 2) -->
+  <div class="page" id="bugPage">
+    <div class="card">
+      <h3 style="color:#dc2626;">BUG WHATSAPP ATTACK</h3>
+      <div class="text-dim">pilih bug & target</div>
+      <hr>
+      <label>NOMOR TARGET</label>
+      <input type="text" id="targetNumber" placeholder="+62xxxxxxxxxx" value="">
+      <div class="warning">wajib +62 dan hanya angka setelah +62</div>
+      <div class="system-card">
+        <strong>SISTEM 2 - ADVANCED</strong>
+        <select id="bugSys2">
+          <option>DELAY VISIBLE</option><option>FC IOS INVIS</option><option>KILL ANDROID+</option>
+          <option>INVISIBLE FORCE</option><option>CRASH DELAY</option><option>BLACKOUT UI</option>
+          <option>FC ONE MSG PRO</option><option>DELAY INVISIBLE X</option>
+        </select>
+        <button class="btn" id="sendBugBtn">SEND BUG ATTACK</button>
+        <div id="bugNotification" class="notification" style="display: none;"></div>
+      </div>
+      <div class="text-dim" style="margin-top:16px; text-align:center;">OWNER RAY</div>
+    </div>
+  </div>
+
+  <!-- VORTEX ZONE -->
+  <div class="page" id="vortuxPage">
+    <div class="card">
+      <div style="font-size:1.25rem; font-weight:bold;">MARIKI CONTROLLER</div>
+      <div class="vortex-stats" style="margin-top:10px;">
+        <span>4 perangkat</span>
+        <span>4 Total | 0 Online | 4 Offline</span>
+      </div>
+      <div class="device-list">
+        <div class="device-item">vivo V2204 | 2 jam lalu --- HTTP | SDK 31 | 4e70a455c5a5b0be</div>
+        <div class="device-item">vivo V2204 | 1j lalu --- HTTP | SDK 31 | 3ee4b26bea1ad93d</div>
+        <div class="device-item">samsung SM-A260G | 4m lalu --- HTTP | SDK 27 | 126c328f46de9e06</div>
+        <div class="device-item">OPPO CPH2269 | 5m lalu --- HTTP | SDK 30 | 07dc7cafa2da8acf</div>
+      </div>
+      <button class="btn" id="vortexAccessBtn">AKSES VORTEX ZONE</button>
+      <div id="vortexNotification" class="notification" style="display: none;"></div>
+      <div class="text-dim" style="margin-top:12px;">Tambahkan komentar...</div>
+    </div>
+  </div>
+
+  <!-- TOOLS PANEL -->
+  <div class="page" id="toolsPage">
+    <div class="card">
+      <h3>TOOLS DASHBOARD</h3>
+      <div class="text-dim">[DoS Tools] [Network] [OSINT] [Downloader]</div>
+      <div class="text-dim" style="margin-top:12px;">beberapa tools maintenance</div>
+      <button class="btn" id="backHomeTools">KEMBALI KE HOME</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" data-page="home">HOME</div>
+    <div class="nav-item" data-page="info">INFO</div>
+    <div class="nav-item" data-page="bug">BUG WA</div>
+  </div>
+
+  <div class="owner-line">owner @rayyy_01real</div>
+</div>
+
+<script>
+  // ========== FUNGSI NOTIFIKASI INTERNAL ==========
+  function showNotification(elementId, message, duration = 3000) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = message;
+    el.style.display = 'block';
+    setTimeout(() => { if (el) el.style.display = 'none'; }, duration);
+  }
+
+  // ========== DAFTAR NAMA (SEKALI SEUMUR HIDUP) ==========
+  const userNameDisplay = document.getElementById('userNameDisplay');
+  const registerContainer = document.getElementById('registerFormContainer');
+  const registerNotif = document.getElementById('registerNotification');
+
+  // Cek localStorage
+  let isRegistered = localStorage.getItem('ratx_registered') === 'true';
+  let savedName = localStorage.getItem('ratx_username');
+
+  if (isRegistered && savedName) {
+    userNameDisplay.textContent = savedName;
+    // Sembunyikan form daftar nama
+    if (registerContainer) registerContainer.classList.add('hidden');
+  } else {
+    userNameDisplay.textContent = 'Guest';
+    registerContainer.classList.remove('hidden');
+  }
+
+  const userNameInput = document.getElementById('userNameInput');
+  const registerBtn = document.getElementById('registerNameBtn');
+
+  function registerUser() {
+    let newName = userNameInput.value.trim();
+    if (!newName) {
+      showNotification('registerNotification', 'Nama tidak boleh kosong!', 2000);
+      return;
+    }
+    if (newName.length > 30) newName = newName.substring(0,30);
+    // Simpan ke localStorage
+    localStorage.setItem('ratx_username', newName);
+    localStorage.setItem('ratx_registered', 'true');
+    userNameDisplay.textContent = newName;
+    // Sembunyikan form
+    registerContainer.classList.add('hidden');
+    // Tampilkan notifikasi selamat datang (bukan alert)
+    showNotification('registerNotification', 'HII WELCOME RATX', 3000);
+  }
+
+  registerBtn.addEventListener('click', registerUser);
+
+  // ========== VALIDASI NOMOR UNTUK BUG ==========
+  function validatePhone(phone) {
+    if (!phone || phone.trim() === "") return { ok: false, msg: "Masukin nomor target dlu!" };
+    let raw = phone.trim();
+    if (/[a-zA-Z]/g.test(raw)) return { ok: false, msg: "Masukin angka bukan huruf!!" };
+    if (!raw.startsWith("+62")) return { ok: false, msg: "Masukin nomor yang benar berawalan dari +62xxxxxx" };
+    let after = raw.substring(3);
+    if (after.length === 0 || !/^\d+$/.test(after)) return { ok: false, msg: "Masukin nomor yang benar berawalan dari +62xxxxxx" };
+    return { ok: true };
+  }
+
+  // ========== PAGE NAVIGATION ==========
+  const pages = {
+    home: document.getElementById('homePage'),
+    info: document.getElementById('infoPage'),
+    bug: document.getElementById('bugPage'),
+    vortux: document.getElementById('vortuxPage'),
+    tools: document.getElementById('toolsPage')
+  };
+
+  function showPage(pageId) {
+    Object.keys(pages).forEach(id => pages[id].classList.remove('active-page'));
+    if (pages[pageId]) pages[pageId].classList.add('active-page');
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.remove('active');
+      if (item.getAttribute('data-page') === pageId) item.classList.add('active');
+    });
+    closeDrawer();
+  }
+
+  // Drawer
+  const drawer = document.getElementById('drawer');
+  const overlayDiv = document.getElementById('overlay');
+  function openDrawer() { drawer.classList.add('open'); overlayDiv.style.display = 'block'; }
+  function closeDrawer() { drawer.classList.remove('open'); overlayDiv.style.display = 'none'; }
+  document.getElementById('burgerBtn').onclick = openDrawer;
+  document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+  overlayDiv.onclick = closeDrawer;
+
+  document.querySelectorAll('.drawer-nav a').forEach(link => {
+    link.onclick = (e) => {
+      e.preventDefault();
+      let target = link.getAttribute('data-nav');
+      if (target && pages[target]) showPage(target);
+      else showPage('home');
+      closeDrawer();
+    };
+  });
+
+  document.querySelectorAll('.nav-item').forEach(nav => {
+    nav.onclick = () => {
+      let t = nav.getAttribute('data-page');
+      if (t === 'home') showPage('home');
+      else if (t === 'info') showPage('info');
+      else if (t === 'bug') showPage('bug');
+    };
+  });
+
+  document.getElementById('backHomeTools').onclick = () => showPage('home');
+
+  // ========== BUG SEND (SISTEM 2) ==========
+  const sendBtn = document.getElementById('sendBugBtn');
+  const targetInput = document.getElementById('targetNumber');
+  const bugSelect = document.getElementById('bugSys2');
+  function sendBugAttack() {
+    let number = targetInput.value;
+    let valid = validatePhone(number);
+    if (!valid.ok) {
+      showNotification('bugNotification', valid.msg, 2500);
+      return;
+    }
+    let bugType = bugSelect.options[bugSelect.selectedIndex].text;
+    showNotification('bugNotification', 'BUG BERHASIL TERKIRIM!!!', 3000);
+    console.log(`[SISTEM2] Target: ${number} | Bug: ${bugType}`);
+  }
+  sendBtn.onclick = sendBugAttack;
+
+  // ========== VORTEX ==========
+  const vortexBtn = document.getElementById('vortexAccessBtn');
+  vortexBtn.onclick = () => {
+    showNotification('vortexNotification', 'WEB INI HANYA UNTUK FAUDER DAN OWNER MEMBER TIDAK BISA MASUK', 3500);
+  };
+</script>
+</body>
+</html>
